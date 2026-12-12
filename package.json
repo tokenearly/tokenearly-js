@@ -48,7 +48,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test test/client.test.js test/cli.test.js test/esm.test.mjs test/live.test.js"
+    "test": "node --test test/client.test.js test/cli.test.js test/esm.test.mjs test/mcp.test.js test/live.test.js"
   },
   "engines": {
     "node": ">=18"

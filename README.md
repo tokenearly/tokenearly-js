@@ -36,7 +36,28 @@ npx tokenearly watch --interval 300 --json | while read -r line; do
 done
 ```
 
-Every command takes `--json` for machine-readable output, `--lang en|zh|ko` to pick the headline language, and `--width N` to set the headline column width. Global options work before or after the command name.
+The feed commands take `--json` for machine-readable output, `--lang en|zh|ko` to pick the headline language, and `--width N` to set the headline column width. Global options work before or after the command name.
+
+## Use with AI assistants (MCP)
+
+If your assistant supports remote MCP over Streamable HTTP, connect directly to `https://api.tokenearly.com/v1/mcp`. For authenticated tool calls, set the `Authorization` header to `Bearer <your-api-key>` in the client's connection settings. For an OAuth connector, enter `https://api.tokenearly.com/mcp` and follow the sign-in prompt.
+
+For clients that launch local stdio servers, use the bridge with Node.js 18 or newer. Add the following entry to `claude_desktop_config.json` for Claude Desktop or `.cursor/mcp.json` for Cursor, merging it with any existing servers.
+
+```json
+{
+  "mcpServers": {
+    "tokenearly": {
+      "command": "npx",
+      "args": ["-y", "tokenearly", "mcp"]
+    }
+  }
+}
+```
+
+Clients can initialize and list tools anonymously. For tools that require authentication, set `TOKENEARLY_API_KEY` in the bridge process's environment (for example, in the server entry's `env` object). The bridge sends it as a bearer token. If authentication is required, the client receives an error with HTTP status 401.
+
+The bridge uses `https://api.tokenearly.com/v1/mcp` by default. To override it, set `TOKENEARLY_MCP_URL` or pass `--url` (takes precedence). Use HTTPS for remote endpoints. Local development also supports HTTP on `localhost` and `127.0.0.1`. Set `TOKENEARLY_MCP_TIMEOUT` to change the per-request timeout in seconds (default 60).
 
 ## Which exchanges are covered?
 
@@ -148,7 +169,7 @@ Use `listing.headline(lang)` rather than indexing `title` directly; it falls bac
 
 **Bad arguments fail locally.** The feed clamps out-of-range values server-side, so asking for 999 days quietly returns 30. This package throws a `RangeError` before the request leaves your process, so the window you asked for is the window you get.
 
-**A 4xx is not retried.** Server errors and dropped connections are retried twice with a short backoff. A 404 or a 400 will not become valid by asking again, so it fails immediately with the status.
+**A 4xx is not retried.** The feed client retries server errors and dropped connections twice with a short backoff. A 404 or a 400 will not become valid by asking again, so it fails immediately with the status.
 
 **`watch()` survives an outage.** A failed poll yields nothing and the loop continues, rather than ending a long-running watcher on one bad response.
 
@@ -173,7 +194,7 @@ The same feed is also available as a [Python package](https://github.com/tokenea
 ```console
 git clone https://github.com/tokenearly/tokenearly-js
 cd tokenearly-js
-npm test                      # offline, fixtures only
+npm test                      # offline, fixtures and a local MCP server
 TOKENEARLY_LIVE=1 npm test    # also runs one smoke test against the real feed
 ```
 
