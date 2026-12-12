@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
-- Added `tokenearly mcp` so AI assistants that launch local stdio servers can connect to Tokenearly's remote MCP endpoint.
+- New `tokenearly mcp` command: a stdio bridge that lets AI assistants which launch local commands (Claude Desktop, Cursor and others) use Tokenearly's remote MCP server at `https://api.tokenearly.com/v1/mcp`. Configure it as `npx -y tokenearly mcp`; set `TOKENEARLY_API_KEY` to send your API key as a bearer token. `initialize` and `tools/list` work without a key. `--url` or `TOKENEARLY_MCP_URL` overrides the endpoint (HTTPS, or HTTP on localhost) and `TOKENEARLY_MCP_TIMEOUT` sets the per-request timeout. JSON and SSE responses are relayed; HTTP errors, timeouts and network failures come back as JSON-RPC errors, and the key is redacted from anything the bridge writes. Requires Node.js 18 or later.
+- The feed client and existing commands are unchanged.
 
 ## 0.1.4
 

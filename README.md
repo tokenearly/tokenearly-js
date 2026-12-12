@@ -40,9 +40,9 @@ The feed commands take `--json` for machine-readable output, `--lang en|zh|ko` t
 
 ## Use with AI assistants (MCP)
 
-If your assistant supports remote MCP over Streamable HTTP, connect directly to `https://api.tokenearly.com/v1/mcp`. For authenticated tool calls, set the `Authorization` header to `Bearer <your-api-key>` in the client's connection settings. For an OAuth connector, enter `https://api.tokenearly.com/mcp` and follow the sign-in prompt.
+If your assistant supports remote MCP over Streamable HTTP, connect it directly to `https://api.tokenearly.com/v1/mcp` and set the `Authorization` header to `Bearer <your-api-key>` in the client's connection settings. For an OAuth connector, enter `https://api.tokenearly.com/mcp` and sign in at tokenearly.com when prompted.
 
-For clients that launch local stdio servers, use the bridge with Node.js 18 or newer. Add the following entry to `claude_desktop_config.json` for Claude Desktop or `.cursor/mcp.json` for Cursor, merging it with any existing servers.
+Clients that launch a local command can use the stdio bridge in this package. It requires tokenearly 0.2.0 or later and Node.js 18 or later. Merge the entry below into your client's MCP configuration (`claude_desktop_config.json` for Claude Desktop, `.cursor/mcp.json` for Cursor) and set `TOKENEARLY_API_KEY` in the bridge process's environment, for example in the entry's `env` object. Reload the connection and the client runs `npx -y tokenearly mcp`.
 
 ```json
 {
@@ -55,7 +55,7 @@ For clients that launch local stdio servers, use the bridge with Node.js 18 or n
 }
 ```
 
-Clients can initialize and list tools anonymously. For tools that require authentication, set `TOKENEARLY_API_KEY` in the bridge process's environment (for example, in the server entry's `env` object). The bridge sends it as a bearer token. If authentication is required, the client receives an error with HTTP status 401.
+`initialize` and `tools/list` work without a key. The bridge sends `TOKENEARLY_API_KEY` as a bearer token. A tool call that needs a key and has none, or has an invalid one, returns a tool error with the code `missing_api_key` or `invalid_api_key`. When the server answers with an HTTP error such as 401 or 429, the client receives a JSON-RPC error whose message carries the status and error code.
 
 The bridge uses `https://api.tokenearly.com/v1/mcp` by default. To override it, set `TOKENEARLY_MCP_URL` or pass `--url` (takes precedence). Use HTTPS for remote endpoints. Local development also supports HTTP on `localhost` and `127.0.0.1`. Set `TOKENEARLY_MCP_TIMEOUT` to change the per-request timeout in seconds (default 60).
 
@@ -195,7 +195,7 @@ The same feed is also available as a [Python package](https://github.com/tokenea
 git clone https://github.com/tokenearly/tokenearly-js
 cd tokenearly-js
 npm test                      # offline, fixtures and a local MCP server
-TOKENEARLY_LIVE=1 npm test    # also runs one smoke test against the real feed
+TOKENEARLY_LIVE=1 npm test    # also runs smoke tests against the real feed and MCP server
 ```
 
 Tests use Node's built-in test runner, so there is nothing to install.

@@ -38,3 +38,27 @@ test('live: the CLI prints a table and JSON', { skip: !live && 'set TOKENEARLY_L
   assert.ok(Array.isArray(items) && items.length >= 1);
   assert.equal(stderr.toString(), '');
 });
+
+test('live: the MCP bridge initializes and lists tools without a key', { skip: !live && 'set TOKENEARLY_LIVE=1' }, async () => {
+  const { Readable } = require('node:stream');
+  const requests = [
+    { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'live-test', version: '0' } } },
+    { jsonrpc: '2.0', method: 'notifications/initialized' },
+    { jsonrpc: '2.0', id: 2, method: 'tools/list' },
+  ];
+  const stdout = sink();
+  const stderr = sink();
+  const saved = process.env.TOKENEARLY_API_KEY;
+  delete process.env.TOKENEARLY_API_KEY;
+  try {
+    const stdin = Readable.from(requests.map((r) => JSON.stringify(r) + '\n'));
+    assert.equal(await cli.main(['mcp'], { stdin, stdout, stderr }), 0);
+  } finally {
+    if (saved !== undefined) process.env.TOKENEARLY_API_KEY = saved;
+  }
+  assert.equal(stderr.toString(), '');
+  const replies = stdout.toString().trim().split('\n').map((line) => JSON.parse(line));
+  const byId = Object.fromEntries(replies.map((m) => [m.id, m]));
+  assert.equal(byId[1].result.serverInfo.name, 'tokenearly');
+  assert.ok(Array.isArray(byId[2].result.tools) && byId[2].result.tools.length >= 1);
+});
