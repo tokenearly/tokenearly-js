@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+- README: the closing product description now matches the current Tokenearly definition. X account tracking covers posts, replies, reposts, avatar and bio changes; new follows are no longer monitored. The listings feed test fixture is regenerated from the live feed. No code changes.
+
 ## 0.1.3
 
 - README: exchange coverage is described as 10+ exchanges. No code changes.
